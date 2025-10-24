@@ -107,9 +107,10 @@ public extension Model {
     static let tts_1_hd = "tts-1-hd"
     
     // Transcriptions / Translations
-    
+
     static let whisper_1 = "whisper-1"
     static let whisper_large_v3 = "whisper-large-v3" // only supported on Groq right now.
+    static let gpt_4o_transcribe_diarize = "gpt-4o-transcribe-diarize"
 
     // Image Generation
     static let dall_e_2 = "dall-e-2"

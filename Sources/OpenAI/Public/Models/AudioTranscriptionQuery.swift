@@ -13,6 +13,7 @@ public struct AudioTranscriptionQuery: Codable {
         case json
         case text
         case verboseJson = "verbose_json"
+        case diarizedJson = "diarized_json"
         case srt
         case vtt
     }
@@ -38,11 +39,14 @@ public struct AudioTranscriptionQuery: Codable {
     /// The language of the input audio. Supplying the input language in ISO-639-1 format will improve accuracy and latency.
     /// https://platform.openai.com/docs/guides/speech-to-text/prompting
     public let language: String?
-    
+
     // https://platform.openai.com/docs/guides/speech-to-text
     public let timestampGranularities: [TimestampGranularity]
 
-    public init(file: Data, fileType: Self.FileType, model: Model, prompt: String? = nil, temperature: Double? = nil, language: String? = nil, responseFormat: Self.ResponseFormat? = nil, timestampGranularities: [TimestampGranularity] = [.segment]) {
+    /// The chunking strategy for diarization. Required for audio longer than 30 seconds when using diarization models. "auto" is recommended.
+    public let chunkingStrategy: String?
+
+    public init(file: Data, fileType: Self.FileType, model: Model, prompt: String? = nil, temperature: Double? = nil, language: String? = nil, responseFormat: Self.ResponseFormat? = nil, timestampGranularities: [TimestampGranularity] = [.segment], chunkingStrategy: String? = nil) {
         self.file = file
         self.fileType = fileType
         self.model = model
@@ -51,6 +55,7 @@ public struct AudioTranscriptionQuery: Codable {
         self.language = language
         self.responseFormat = responseFormat
         self.timestampGranularities = timestampGranularities
+        self.chunkingStrategy = chunkingStrategy
     }
 
     public enum FileType: String, Codable, Equatable, CaseIterable {
@@ -91,20 +96,21 @@ public struct AudioTranscriptionQuery: Codable {
 extension AudioTranscriptionQuery: MultipartFormDataBodyEncodable {
     
     func encode(boundary: String) -> Data {
-        
+
         var entries: [MultipartFormDataEntry] = [
             .file(paramName: "file", fileName: fileType.fileName, fileData: file, contentType: fileType.contentType),
             .string(paramName: "model", value: model),
             .string(paramName: "prompt", value: prompt),
             .string(paramName: "temperature", value: temperature),
             .string(paramName: "language", value: language),
-            .string(paramName: "response_format", value: responseFormat?.rawValue)
+            .string(paramName: "response_format", value: responseFormat?.rawValue),
+            .string(paramName: "chunking_strategy", value: chunkingStrategy)
         ]
-        
+
         timestampGranularities.forEach { granularity in
             entries.append(.string(paramName: "timestamp_granularities[]", value: granularity.rawValue))
         }
-        
+
         let bodyBuilder = MultipartFormDataBodyBuilder(boundary: boundary, entries: entries)
         return bodyBuilder.build()
     }

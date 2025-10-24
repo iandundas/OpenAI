@@ -12,7 +12,8 @@ public struct AudioTranscriptionResult: Codable, Equatable {
     /// The transcribed text.
     public let text: String
     public let language: String?
-    public let duration: Double
+    /// The duration in seconds. Not present in diarized_json responses.
+    public let duration: Double?
     public let segments: [AudioTranscriptionSegment]?
     public let words: [AudioTranscriptionWord]?
 }
@@ -23,6 +24,8 @@ public struct AudioTranscriptionSegment: Codable, Equatable {
     public let text: String
     public let start: Double
     public let end: Double
+    /// The speaker label (e.g., "A", "B", "C"). Only present when using diarization models.
+    public let speaker: String?
 }
 
 public struct AudioTranscriptionWord: Codable, Equatable {
