@@ -111,6 +111,8 @@ public extension Model {
     static let whisper_1 = "whisper-1"
     static let whisper_large_v3 = "whisper-large-v3" // only supported on Groq right now.
     static let gpt_4o_transcribe_diarize = "gpt-4o-transcribe-diarize"
+    static let gpt_4o_transcribe = "gpt-4o-transcribe"
+    static let gpt_4o_mini_transcribe = "gpt-4o-mini-transcribe"
 
     // Image Generation
     static let dall_e_2 = "dall-e-2"
