@@ -319,18 +319,6 @@ final public class OpenAI: OpenAIProtocol, @unchecked Sendable {
         return performRequest(request: makeAudioTranscriptionsRequest(query: query), completion: completion)
     }
     
-    public func audioTranscriptionsDiarized(
-        query: AudioTranscriptionQuery,
-        completion: @escaping @Sendable (Result<AudioTranscriptionDiarizedResult, Error>) -> Void
-    ) -> CancellableRequest {
-        guard query.responseFormat == .diarizedJson else {
-            completion(.failure(AudioTranscriptionError.invalidQuery(expectedResponseFormat: .diarizedJson)))
-            return NoOpCancellableRequest()
-        }
-
-        return performRequest(request: makeAudioTranscriptionsRequest(query: query), completion: completion)
-    }
-
     public func audioTranscriptionStream(query: AudioTranscriptionQuery, onResult: @escaping @Sendable (Result<AudioTranscriptionStreamResult, Error>) -> Void, completion: (@Sendable (Error?) -> Void)?) -> CancellableRequest {
         performStreamingRequest(
             request: makeAudioTranscriptionsRequest(query: query.makeStreamable()),

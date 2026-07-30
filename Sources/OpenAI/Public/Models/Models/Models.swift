@@ -205,8 +205,6 @@ public extension Model {
     static let gpt_transcribe = "gpt-transcribe"
     /// GPT-4o Transcribe Diarize adds speaker diarization. Use response_format diarized_json to receive speaker annotations.
     static let gpt_4o_transcribe_diarize = "gpt-4o-transcribe-diarize"
-    /// Whisper Large v3. Only supported on Groq right now.
-    static let whisper_large_v3 = "whisper-large-v3"
     /// GPT-4o Transcribe is a speech-to-text model that uses GPT-4o to transcribe audio. It offers improvements to word error rate and better language recognition and accuracy compared to original Whisper models. Use it for more accurate transcripts.
     static let gpt_4o_transcribe = "gpt-4o-transcribe"
     /// GPT-4o mini Transcribe is a speech-to-text model that uses GPT-4o mini to transcribe audio. It offers improvements to word error rate and better language recognition and accuracy compared to original Whisper models. Use it for more accurate transcripts.
