@@ -16,7 +16,11 @@ public struct AudioTranscriptionStreamResult: Codable, Equatable, Sendable {
     
     /// The complete transcription text. Only present for "transcript.text.done" events.
     public let text: String?
-    
+
+    /// The languages detected in the audio, as reported by gpt-transcribe. Only present for
+    /// "transcript.text.done" events.
+    public let languages: [AudioTranscriptionResult.DetectedLanguage]?
+
     /// The log probabilities of the individual tokens in the transcription. Only included if you
     /// create a transcription with the include[] parameter set to logprobs.
     public let logprobs: [LogProb]?
@@ -43,13 +47,15 @@ public struct AudioTranscriptionStreamResult: Codable, Equatable, Sendable {
         self.type = EventType(rawValue: typeString) ?? .delta
         self.delta = try container.decodeIfPresent(String.self, forKey: .delta)
         self.text = try container.decodeIfPresent(String.self, forKey: .text)
+        self.languages = try container.decodeIfPresent([AudioTranscriptionResult.DetectedLanguage].self, forKey: .languages)
         self.logprobs = try container.decodeIfPresent([LogProb].self, forKey: .logprobs)
     }
-    
+
     enum CodingKeys: String, CodingKey {
         case type
         case delta
         case text
+        case languages
         case logprobs
     }
 }
