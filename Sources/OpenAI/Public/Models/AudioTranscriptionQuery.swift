@@ -123,7 +123,10 @@ extension AudioTranscriptionQuery: MultipartFormDataBodyEncodable {
             .string(paramName: "temperature", value: temperature),
             .string(paramName: "language", value: language),
             .string(paramName: "response_format", value: responseFormat?.rawValue),
-            .string(paramName: "stream", value: stream),
+            // Only sent when actually streaming: strict OpenAI-compatible servers
+            // (Groq) reject the field outright as an unknown param, and omitting
+            // it is equivalent to false for OpenAI itself.
+            .string(paramName: "stream", value: stream ? "true" : nil),
             .string(paramName: "chunking_strategy", value: chunkingStrategy),
             ]
             + timestampGranularities.map({.string(paramName: "timestamp_granularities[]", value: $0)})
