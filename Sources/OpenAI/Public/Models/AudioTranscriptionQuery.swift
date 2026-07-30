@@ -24,6 +24,7 @@ public struct AudioTranscriptionQuery: Codable, Streamable, Sendable {
         case verboseJson = "verbose_json"
         case srt
         case vtt
+        case diarizedJson = "diarized_json"
     }
 
     public enum Include: String, Codable, Equatable, CaseIterable, Sendable {
@@ -52,8 +53,14 @@ public struct AudioTranscriptionQuery: Codable, Streamable, Sendable {
     public let timestampGranularities: [Self.TimestampGranularities]
     /// Additional information to include in the transcription response. logprobs will return the log probabilities of the tokens in the response to understand the model's confidence in the transcription. logprobs only works with response_format set to json and only with the models gpt-4o-transcribe and gpt-4o-mini-transcribe.
     public let include: [Self.Include]
+    /// Controls how the audio is cut into chunks. When set to "auto", the server first normalizes loudness and then uses voice activity detection (VAD) to choose boundaries. Required when using gpt-4o-transcribe-diarize for inputs longer than 30 seconds.
+    public let chunkingStrategy: String?
+    /// Possible languages of the input audio, in ISO-639-1 format (plus selected ISO-639-3 and regional zh codes). Supported by gpt-transcribe.
+    public let languages: [String]?
+    /// Words or phrases to guide transcription of the input audio. Supported by gpt-transcribe. Must not contain '<', '>', carriage returns, or line feeds.
+    public let keywords: [String]?
 
-    public init(file: Data, fileType: Self.FileType, model: Model, prompt: String? = nil, temperature: Double? = nil, language: String? = nil, responseFormat: Self.ResponseFormat? = nil, stream: Bool = false, timestampGranularities: [Self.TimestampGranularities] = [], include: [Self.Include] = []) {
+    public init(file: Data, fileType: Self.FileType, model: Model, prompt: String? = nil, temperature: Double? = nil, language: String? = nil, responseFormat: Self.ResponseFormat? = nil, stream: Bool = false, timestampGranularities: [Self.TimestampGranularities] = [], include: [Self.Include] = [], chunkingStrategy: String? = nil, languages: [String]? = nil, keywords: [String]? = nil) {
         self.file = file
         self.fileType = fileType
         self.model = model
@@ -64,6 +71,9 @@ public struct AudioTranscriptionQuery: Codable, Streamable, Sendable {
         self.stream = stream
         self.timestampGranularities = timestampGranularities
         self.include = include
+        self.chunkingStrategy = chunkingStrategy
+        self.languages = languages
+        self.keywords = keywords
     }
 
     public enum FileType: String, Codable, Equatable, CaseIterable, Sendable {
@@ -114,9 +124,12 @@ extension AudioTranscriptionQuery: MultipartFormDataBodyEncodable {
             .string(paramName: "language", value: language),
             .string(paramName: "response_format", value: responseFormat?.rawValue),
             .string(paramName: "stream", value: stream),
+            .string(paramName: "chunking_strategy", value: chunkingStrategy),
             ]
             + timestampGranularities.map({.string(paramName: "timestamp_granularities[]", value: $0)})
             + include.map({.string(paramName: "include[]", value: $0)})
+            + (languages ?? []).map({.string(paramName: "languages[]", value: $0)})
+            + (keywords ?? []).map({.string(paramName: "keywords[]", value: $0)})
         )
         
         return bodyBuilder.build()

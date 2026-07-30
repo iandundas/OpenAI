@@ -92,6 +92,16 @@ extension OpenAI: OpenAIAsync {
         )
     }
     
+    public func audioTranscriptionsDiarized(query: AudioTranscriptionQuery) async throws -> AudioTranscriptionDiarizedResult {
+        guard query.responseFormat == .diarizedJson else {
+            throw AudioTranscriptionError.invalidQuery(expectedResponseFormat: .diarizedJson)
+        }
+
+        return try await performRequestAsync(
+            request: makeAudioTranscriptionsRequest(query: query)
+        )
+    }
+
     public func audioTranscriptionStream(
         query: AudioTranscriptionQuery
     ) -> AsyncThrowingStream<AudioTranscriptionStreamResult, Error> {
